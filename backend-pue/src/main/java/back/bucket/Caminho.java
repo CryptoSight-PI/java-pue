@@ -3,17 +3,11 @@ import java.time.LocalDate;
 
 public class Caminho {
 
-    public String montarCaminho(Integer idEmpresa, String nomeEmpresa) {
+   public String montarCaminho(Integer idEmpresa, String nomeEmpresa) {
         LocalDate dataAtual = LocalDate.now();
-        int ano = dataAtual.getYear();
-        int mes = dataAtual.getMonthValue();
-        int dia = dataAtual.getDayOfMonth();
-
-        String caminho = idEmpresa + "/" + nomeEmpresa + "/financeiro/" + ano + "/" + mes + "/" + dia;
-
-        return caminho;
-
-    }
+        
+        return idEmpresa + "/" + nomeEmpresa + "/financeiro/" + String.format("%d/%02d/%02d", dataAtual.getYear(), dataAtual.getMonthValue(), dataAtual.getDayOfMonth());
+}
 
 
 

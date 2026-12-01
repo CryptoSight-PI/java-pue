@@ -56,7 +56,6 @@
                     );
 
                     System.out.println("ID máquina: " + resultado.getInt("id_maquina"));
-                    System.out.println("MAC: " + resultado.getString("mac_adress"));
                     System.out.println("Energia: " + resultado.getDouble("soma_energia"));
                     System.out.println("Horário: " + resultado.getTimestamp("hora_registro"));
 

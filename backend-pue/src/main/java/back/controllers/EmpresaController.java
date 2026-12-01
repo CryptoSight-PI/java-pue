@@ -34,7 +34,7 @@ public class EmpresaController {
 
         S3Client s3 = ConexaoBucket.conectar();
 
-        PercorrerBucket percorrer = new PercorrerBucket(s3, "bucket-gold-teste-sp3");
+        PercorrerBucket percorrer = new PercorrerBucket(s3, System.getenv("BUCKET_GOLD"));
         return percorrer.percorrer(caminho); // devolve as máquinas encontradas
     }
 }
