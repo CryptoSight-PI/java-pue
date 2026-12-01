@@ -14,7 +14,6 @@
 
             String sql = "SELECT " +
                     "ep.id_maquina, " +
-                    "ep.mac_adress, " +
                     "ep.soma_energia, " +
                     "ep.hora_registro " +
                     "FROM energia_pue ep " +
@@ -39,7 +38,6 @@
                 while (resultado.next()) {
 
                     Integer idMaquina = resultado.getInt("id_maquina");
-                    String mac = resultado.getString("mac_adress");
                     double energia = resultado.getDouble("soma_energia");
 
                     Timestamp horario = resultado.getTimestamp("hora_registro");
@@ -52,7 +50,6 @@
 
                     EnergiaMaquina maquina = new EnergiaMaquina(
                             idMaquina,
-                            mac,
                             energia,
                             horaRegistro,
                             pueIndividual

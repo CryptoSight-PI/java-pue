@@ -4,17 +4,15 @@ package back.model;
 public class EnergiaMaquina {
 
     private Integer idMaquina;
-    private String macAddress;
     private Double somaEnergia;
     private String horaRegistro;
     private Double pueIndividual;
 
-    public EnergiaMaquina(Integer idMaquina, String macAddress,
+    public EnergiaMaquina(Integer idMaquina,
                           Double somaEnergia, String horaRegistro,
                           Double pueIndividual) {
 
         this.idMaquina = idMaquina;
-        this.macAddress = macAddress;
         this.somaEnergia = somaEnergia;
         this.horaRegistro = horaRegistro;
         this.pueIndividual = pueIndividual;
@@ -24,9 +22,6 @@ public class EnergiaMaquina {
         return idMaquina;
     }
 
-    public String getMacAddress() {
-        return macAddress;
-    }
 
     public Double getSomaEnergia() {
         return somaEnergia;
