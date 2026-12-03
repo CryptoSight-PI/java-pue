@@ -1,9 +1,9 @@
+
 package back.bucket;
 
 import back.banco.BuscarIdsPorMac;
 import back.banco.SalvarEnergiaPue;
 import back.model.IdsMaquinaFarm;
-import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.*;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
@@ -26,7 +26,6 @@ public class PercorrerBucket {
 
         List<String> maquinas = new ArrayList<>();
         SalvarEnergiaPue salvar = new SalvarEnergiaPue();
-
         BuscarIdsPorMac buscarIdsmac = new BuscarIdsPorMac();
 
         // Buscar as farms dentro do caminho da empresa
@@ -36,110 +35,133 @@ public class PercorrerBucket {
                 .delimiter("/")
                 .build();
 
-
-        ListObjectsV2Response respostaFarms =
-                s3.listObjectsV2(requisicaoFarms);
-
         System.out.println("CONEXÃO COM S3 REALIZADA!");
+        System.out.println("CAMINHO CONSULTADO: " + caminhoEmpresa);
 
-        // Peecorrer as farms encontradas
-        for (CommonPrefix prefixoFarm : respostaFarms.commonPrefixes()) {
+        ListObjectsV2Request teste = ListObjectsV2Request.builder()
+                .bucket(nomeBucket)
+                .prefix("1/CryptoSight/financeiro/")
+                .build();
 
-            String caminhoFarm = prefixoFarm.prefix();
+        System.out.println("PROCURANDO EM: 1/CryptoSight/financeiro/");
 
-            System.out.println("Farm encontrada: " + caminhoFarm);
+        for (ListObjectsV2Response resposta :
+                s3.listObjectsV2Paginator(teste)) {
 
-            // Buscar as máquinas dentro da farm atual
-            ListObjectsV2Request requisicaoMaquinas = ListObjectsV2Request.builder()
-                    .bucket(nomeBucket)
-                    .prefix(caminhoFarm)
-                    .delimiter("/")
-                    .build();
+            for (S3Object objeto : resposta.contents()) {
+                System.out.println("ARQUIVO: " + objeto.key());
+            }
+        }
 
-            ListObjectsV2Response respostaMaquinas =
-                    s3.listObjectsV2(requisicaoMaquinas);
+        for (ListObjectsV2Response resposta :
+                s3.listObjectsV2Paginator(requisicaoFarms)) {
 
+            System.out.println("PASTAS ENCONTRADAS: " + resposta.commonPrefixes());
+        }
 
-            for (CommonPrefix prefixoMaquina : respostaMaquinas.commonPrefixes()) {
+        // Percorrer todas as páginas de farms
+        for (ListObjectsV2Response respostaFarms :
+                s3.listObjectsV2Paginator(requisicaoFarms)) {
 
-                String caminhoMaquina = prefixoMaquina.prefix();
+            for (CommonPrefix prefixoFarm : respostaFarms.commonPrefixes()) {
 
-                System.out.println("Máquina encontrada: " + caminhoMaquina);
+                String caminhoFarm = prefixoFarm.prefix();
 
-                maquinas.add(caminhoMaquina);
+                System.out.println("Farm encontrada: " + caminhoFarm);
 
-                // Soma e MAC da máquina atual
-                double somaCpuMaquina = 0;
-                String enderecoMac = "";
-
-                LeitorJson leitor = new LeitorJson();
-
-                // Buscar todos os arquivos da máquina
-                ListObjectsV2Request requisicaoArquivos = ListObjectsV2Request.builder()
+                // Buscar as máquinas dentro da farm atual
+                ListObjectsV2Request requisicaoMaquinas = ListObjectsV2Request.builder()
                         .bucket(nomeBucket)
-                        .prefix(caminhoMaquina)
+                        .prefix(caminhoFarm)
+                        .delimiter("/")
                         .build();
 
-                ListObjectsV2Response respostaArquivos =
-                        s3.listObjectsV2(requisicaoArquivos);
+                // Percorrer todas as páginas de máquinas
+                for (ListObjectsV2Response respostaMaquinas :
+                        s3.listObjectsV2Paginator(requisicaoMaquinas)) {
 
-                // Percorrer todos os arquivos encontrados
-                for (S3Object arquivo : respostaArquivos.contents()) {
+                    for (CommonPrefix prefixoMaquina : respostaMaquinas.commonPrefixes()) {
 
-                    String nomeArquivo = arquivo.key();
+                        String caminhoMaquina = prefixoMaquina.prefix();
 
-                    if (nomeArquivo.endsWith(".json")) {
+                        System.out.println("Máquina encontrada: " + caminhoMaquina);
 
-                        String conteudo = s3.getObjectAsBytes(
-                                GetObjectRequest.builder()
-                                        .bucket(nomeBucket)
-                                        .key(nomeArquivo)
-                                        .build()
-                        ).asUtf8String();
+                        maquinas.add(caminhoMaquina);
 
-                        // Acumular a CPU de todos os JSONs
-                        somaCpuMaquina += leitor.somarCpu(conteudo);
+                        // Soma e MAC da máquina atual
+                        double somaCpuMaquina = 0;
+                        String enderecoMac = "";
 
-                        // Obter o MAC da máquina
-                        if (enderecoMac.isEmpty()) {
-                            enderecoMac = leitor.obterMac(conteudo);
+                        LeitorJson leitor = new LeitorJson();
+
+                        // Buscar todos os arquivos da máquina
+                        ListObjectsV2Request requisicaoArquivos = ListObjectsV2Request.builder()
+                                .bucket(nomeBucket)
+                                .prefix(caminhoMaquina)
+                                .build();
+
+                        // Percorrer todas as páginas de arquivos
+                        for (ListObjectsV2Response respostaArquivos :
+                                s3.listObjectsV2Paginator(requisicaoArquivos)) {
+
+                            for (S3Object arquivo : respostaArquivos.contents()) {
+
+                                String nomeArquivo = arquivo.key();
+
+                                if (nomeArquivo.endsWith(".json")) {
+
+                                    String conteudo = s3.getObjectAsBytes(
+                                            GetObjectRequest.builder()
+                                                    .bucket(nomeBucket)
+                                                    .key(nomeArquivo)
+                                                    .build()
+                                    ).asUtf8String();
+
+                                    // Acumular a CPU de todos os JSONs
+                                    somaCpuMaquina += leitor.somarCpu(conteudo);
+
+                                    // Obter o MAC da máquina
+                                    if (enderecoMac.isEmpty()) {
+                                        enderecoMac = leitor.obterMac(conteudo);
+                                    }
+
+                                    System.out.println("JSON encontrado: " + nomeArquivo);
+                                }
+                            }
                         }
 
-                        System.out.println("JSON encontrado: " + nomeArquivo);
+                        // Exibir o resultado da máquina depois de ler todos os JSONs
+                        System.out.println("MAC: " + enderecoMac);
+                        System.out.println("Soma da máquina: " + somaCpuMaquina);
+
+                        if (!enderecoMac.isEmpty()) {
+
+                            IdsMaquinaFarm ids =
+                                    buscarIdsmac.buscarIdsPorMac(enderecoMac);
+
+                            if (ids != null) {
+
+                                System.out.println("ID da máquina: " + ids.getIdMaquina());
+                                System.out.println("ID da farm: " + ids.getIdFarm());
+
+                                salvar.salvarEnergia(
+                                        ids.getIdMaquina(),
+                                        enderecoMac,
+                                        somaCpuMaquina
+                                );
+
+                            } else {
+                                System.out.println("Maquina não encontrada no banco");
+                            }
+
+                        } else {
+                            System.out.println("Não foi possível encontrar MAC");
+                        }
                     }
-                }
-
-                // Exibir o resultado da máquina depois de ler todos os JSONs
-                System.out.println("MAC: " + enderecoMac);
-                System.out.println("Soma da máquina: " + somaCpuMaquina);
-
-                if (!enderecoMac.isEmpty()){
-                    IdsMaquinaFarm ids =  buscarIdsmac.buscarIdsPorMac(enderecoMac);
-
-                    if (ids != null){
-                        System.out.println("ID da máquina: " + ids.getIdMaquina());
-                        System.out.println("ID da farm: " + ids.getIdFarm());
-
-                        salvar.salvarEnergia(
-                                ids.getIdMaquina(),
-                                somaCpuMaquina
-                        );
-
-
-                    } else {
-                        System.out.println("Maquina não encontrada no banco");
-                    }
-
-                } else {
-                    System.out.println("Não foi possivel encontrar MAC");
                 }
             }
-
         }
+
         return maquinas;
-
-        }
-
-
-
+    }
 }
