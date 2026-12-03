@@ -47,12 +47,10 @@ public class EmpresaController {
 
         S3Client s3 = ConexaoBucket.conectar();
 
-<<<<<<< Updated upstream
-        PercorrerBucket percorrer = new PercorrerBucket(s3, System.getenv("BUCKET_GOLD"));
-        return percorrer.percorrer(caminho); // devolve as máquinas encontradas
-=======
+        String nomeBucket = System.getenv("BUCKET_GOLD");
+
         PercorrerBucket percorrer =
-                new PercorrerBucket(s3, "bucket-gold-teste-sp3");
+                new PercorrerBucket(s3, nomeBucket);
 
         return agendamentoBucket.iniciar(
                 empresaId,
@@ -64,6 +62,5 @@ public class EmpresaController {
     @PostMapping("/parar")
     public void pararConsulta(@RequestParam Integer idEmpresa) {
         agendamentoBucket.parar(idEmpresa);
->>>>>>> Stashed changes
     }
 }
