@@ -146,7 +146,6 @@ public class PercorrerBucket {
 
                                 salvar.salvarEnergia(
                                         ids.getIdMaquina(),
-                                        enderecoMac,
                                         somaCpuMaquina
                                 );
 

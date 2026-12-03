@@ -14,7 +14,6 @@
 
             String sql = "SELECT " +
                     "ep.id_maquina, " +
-                    "ep.mac_adress, " +
                     "ep.soma_energia, " +
                     "ep.hora_registro " +
                     "FROM energia_pue ep " +
@@ -39,30 +38,23 @@
                 while (resultado.next()) {
 
                     Integer idMaquina = resultado.getInt("id_maquina");
-                    String mac = resultado.getString("mac_adress");
                     double energia = resultado.getDouble("soma_energia");
 
                     Timestamp horario = resultado.getTimestamp("hora_registro");
-
-                    String horaRegistro = horario != null
-                            ? horario.toString()
-                            : "";
+                    String horaRegistro = horario != null ? horario.toString() : "";
 
                     double pueIndividual = calcularPueIndividual(energia, idEmpresa);
 
-                    EnergiaMaquina maquina = new EnergiaMaquina(
+                    maquinas.add(new EnergiaMaquina(
                             idMaquina,
-                            mac,
                             energia,
                             horaRegistro,
                             pueIndividual
-                    );
+                    ));
 
-                    System.out.println("ID máquina: " + resultado.getInt("id_maquina"));
-                    System.out.println("Energia: " + resultado.getDouble("soma_energia"));
-                    System.out.println("Horário: " + resultado.getTimestamp("hora_registro"));
-
-                    maquinas.add(maquina);
+                    System.out.println("ID máquina: " + idMaquina);
+                    System.out.println("Energia: " + energia);
+                    System.out.println("Horário: " + horario);
                 }
 
             } catch (SQLException e) {
